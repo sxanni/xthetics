@@ -24,8 +24,9 @@ import {
   useNavigate,
   useParams,
 } from "react-router-dom";
-import { artists, asset, exhibitions, moods, still } from "./data";
+import { artists, asset, exhibitions, moods } from "./data";
 import type { Mood } from "./data";
+import TvVisualStage from "./TvVisualStage";
 
 function usePlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -248,13 +249,11 @@ function ArtistGrid() {
 }
 function Home() {
   function explore() {
-    document
-      .getElementById("moods")
-      ?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-      });
+    document.getElementById("moods")?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
   }
   return (
     <>
@@ -388,11 +387,11 @@ function MoodPage({ player }: { player: Player }) {
           </Link>
         </div>
         <div className="visual-grid">
-          {mood.visuals.map((visual, index) => (
+          {mood.visuals.map((visual) => (
             <img
-              key={visual}
-              src={asset(still(visual))}
-              alt={`${mood.name} visual study ${index + 1}`}
+              key={visual.source}
+              src={asset(visual.poster)}
+              alt={`${mood.name}: ${visual.title}`}
               loading="lazy"
             />
           ))}
@@ -478,6 +477,8 @@ function TvExperience({ mood, player }: { mood: Mood; player: Player }) {
   const [frame, setFrame] = useState(0);
   const [animate, setAnimate] = useState(false);
   const navigate = useNavigate();
+  const visual = mood.visuals[frame];
+  const isDefault = mood.id === "default";
   function step(amount: number) {
     setFrame(
       (current) =>
@@ -486,13 +487,12 @@ function TvExperience({ mood, player }: { mood: Mood; player: Player }) {
   }
   useEffect(() => {
     if (!animate) return;
-    const interval = window.setInterval(
+    const timer = window.setTimeout(
       () => setFrame((current) => (current + 1) % mood.visuals.length),
-      5000,
+      visual.dwellMs,
     );
-    return () => window.clearInterval(interval);
-  }, [animate, mood.visuals.length]);
-  const visual = mood.visuals[frame];
+    return () => window.clearTimeout(timer);
+  }, [animate, frame, mood.visuals.length, visual.dwellMs]);
   const active = player.mood.id === mood.id && player.playing;
   return (
     <section className="tv-page">
@@ -517,11 +517,18 @@ function TvExperience({ mood, player }: { mood: Mood; player: Player }) {
           </select>
         </label>
       </div>
-      <div className="tv-screen">
-        <img
-          src={asset(animate ? visual : still(visual))}
-          alt={`${mood.name} visual ${frame + 1} of ${mood.visuals.length}`}
+      <div className={`tv-screen${isDefault ? " tv-screen-default" : ""}`}>
+        <TvVisualStage
+          visual={visual}
+          playing={animate}
+          transitionMs={isDefault ? 1400 : 450}
         />
+        {isDefault && (
+          <div className="tv-scene-label">
+            <span>{visual.origin}</span>
+            <strong>{visual.title}</strong>
+          </div>
+        )}
         <span className="tv-count">
           {String(frame + 1).padStart(2, "0")} /{" "}
           {String(mood.visuals.length).padStart(2, "0")}
@@ -555,9 +562,31 @@ function TvExperience({ mood, player }: { mood: Mood; player: Player }) {
         </button>
       </div>
       <p className="tv-note">
-        The visual library contains animated imagery. Start playback when you
-        are comfortable.
+        {isDefault
+          ? "A slow sequence of nine visual studies. Select any scene or let the experience unfold."
+          : "The visual library contains animated imagery. Start playback when you are comfortable."}
       </p>
+      {isDefault && (
+        <section className="tv-sequence" aria-label="Default visual sequence">
+          <div className="tv-sequence-heading">
+            <h2>Default collection</h2>
+            <p>5 archive studies · 4 new loops</p>
+          </div>
+          <div className="tv-sequence-list">
+            {mood.visuals.map((item, index) => (
+              <button
+                key={item.source}
+                className="tv-sequence-item"
+                aria-pressed={frame === index}
+                onClick={() => setFrame(index)}
+              >
+                <img src={asset(item.poster)} alt="" loading="lazy" />
+                <span>{item.title}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       <Link className="text-link" to={`/moods/${mood.id}`}>
         <ArrowLeft size={17} /> Back to {mood.name}
       </Link>

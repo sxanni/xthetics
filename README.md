@@ -25,6 +25,12 @@ npm run preview
 - Original animated artwork is loaded on demand in TV mode. Lightweight WebP posters load initially, and visitors can start, pause or step through visuals.
 - `public/media` contains the selected original artwork, newly generated concept assets, optimized stills and temporary original ambient sketches.
 
+### Default TV pilot
+
+The Default sequence now pairs five archive GIFs (meditation, water reflection, crystal and micro-organism imagery) with four 12-second original ambient motion loops: Still Water, Prism Within, Cloud Passage and Quiet Orbit. The new artwork uses periodic cinematic camera movement, light and particle animation, plus localized water or cloud movement. Crossfades wait for incoming media to load and respect reduced-motion preferences. Visual playback remains opt-in, and the collection is individually selectable.
+
+The editable still artwork is in `artwork/default/`. To regenerate the silent MP4 loops and their posters, install Pillow and imageio-ffmpeg in a local Python environment and run `python scripts/render-default-loops.py` from the project root.
+
 ## Initial v2 scope
 
 Explore homepage, five mood detail pages, surprise selection, mood-specific XTHETIC TV, exhibition listing/detail views, artist discovery/detail studies, email-draft contact, mobile navigation and persistent audio with mute/volume.

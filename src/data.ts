@@ -1,5 +1,43 @@
 export const asset = (name: string) =>
   `${import.meta.env.BASE_URL}media/${name}`;
+export type Visual = {
+  source: string;
+  poster: string;
+  title: string;
+  kind: "image" | "gif" | "video";
+  origin: "Archive" | "New loop";
+  dwellMs: number;
+};
+
+function archiveVisual(source: string, title?: string, dwellMs = 5000): Visual {
+  const animated = source.endsWith(".gif");
+  return {
+    source,
+    poster: animated
+      ? `stills/${source.replace(/\//g, "-").replace(".gif", ".webp")}`
+      : source,
+    title:
+      title ??
+      source
+        .split("/")
+        .pop()!
+        .replace(/\.[^.]+$/, ""),
+    kind: animated ? "gif" : "image",
+    origin: "Archive",
+    dwellMs,
+  };
+}
+
+function ambientLoop(slug: string, title: string): Visual {
+  return {
+    source: `default-loops/${slug}.mp4`,
+    poster: `default-loops/${slug}.webp`,
+    title,
+    kind: "video",
+    origin: "New loop",
+    dwellMs: 12000,
+  };
+}
 export type Mood = {
   id: string;
   name: string;
@@ -7,7 +45,7 @@ export type Mood = {
   tone: string;
   cover: string;
   track: string;
-  visuals: string[];
+  visuals: Visual[];
 };
 export const moods: Mood[] = [
   {
@@ -18,7 +56,17 @@ export const moods: Mood[] = [
     tone: "Calm · ambient",
     cover: "mood-default.webp",
     track: "Soft Focus",
-    visuals: ["meditate.gif", "crystalmove.gif", "noise.gif"],
+    visuals: [
+      archiveVisual("meditate.gif", "Original meditation", 9000),
+      ambientLoop("still-water", "Still Water"),
+      archiveVisual("rainpud2.gif", "Quiet reflection", 9000),
+      ambientLoop("prism-within", "Prism Within"),
+      archiveVisual("cystaline.gif", "Crystal study", 8500),
+      archiveVisual("crystalmove.gif", "Silver terrain", 8500),
+      ambientLoop("cloud-passage", "Cloud Passage"),
+      archiveVisual("microjellyfish.gif", "Drifting forms", 9000),
+      ambientLoop("quiet-orbit", "Quiet Orbit"),
+    ],
   },
   {
     id: "attack",
@@ -28,7 +76,9 @@ export const moods: Mood[] = [
     tone: "Intense · cinematic",
     cover: "mood-attack.webp",
     track: "Red Signal",
-    visuals: ["laser.gif", "blackops.gif", "firefx.gif", "dreamhunt.gif"],
+    visuals: ["laser.gif", "blackops.gif", "firefx.gif", "dreamhunt.gif"].map(
+      (source) => archiveVisual(source),
+    ),
   },
   {
     id: "airplane",
@@ -44,7 +94,7 @@ export const moods: Mood[] = [
       "moons.gif",
       "spacegreen.jpg",
       "sattelite.jpg",
-    ],
+    ].map((source) => archiveVisual(source)),
   },
   {
     id: "drive",
@@ -54,7 +104,9 @@ export const moods: Mood[] = [
     tone: "Nocturnal · rhythmic",
     cover: "mood-drive.webp",
     track: "Night Transit",
-    visuals: ["carburn.jpg", "driveby.gif", "purpdrive.gif", "carpark.jpg"],
+    visuals: ["carburn.jpg", "driveby.gif", "purpdrive.gif", "carpark.jpg"].map(
+      (source) => archiveVisual(source),
+    ),
   },
   {
     id: "sensual",
@@ -70,7 +122,7 @@ export const moods: Mood[] = [
       "djboo.gif",
       "sensual/rollingdust.gif",
       "sensual/lockhands.gif",
-    ],
+    ].map((source) => archiveVisual(source)),
   },
 ];
 export const exhibitions = [
@@ -121,7 +173,3 @@ export const artists = [
       "An exploration of surreal sculptural forms and atmosphere, created for the XTHETIC 2.0 concept.",
   },
 ];
-export const still = (filename: string) =>
-  filename.endsWith(".gif")
-    ? `stills/${filename.replace(/\//g, "-").replace(".gif", ".webp")}`
-    : filename;
