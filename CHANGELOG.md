@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Keep the main navigation visible while scrolling on desktop and mobile.
+
 ## 2.0.0-alpha.1
 
 - Rebuilt the original site using React, TypeScript and Vite.
