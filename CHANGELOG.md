@@ -1,0 +1,15 @@
+# Changelog
+
+## 2.0.0-alpha.1
+
+- Rebuilt the original site using React, TypeScript and Vite.
+- Implemented the Option C homepage with curated exhibitions and artist discovery.
+- Preserved the original identity and all five mood themes.
+- Added routed experiences, mood-specific TV, an opt-in shared audio player and working surprise selection.
+- Added responsive layout, keyboard focus, reduced-motion styling and user-controlled visual playback.
+- Added optimized original artwork stills and new concept imagery.
+- Added original temporary sound sketches and initial desktop/mobile smoke verification.
+
+## 1.0 archive
+
+Original 2022 project preserved in GitHub branch `archive/v1` and tag `v1.0-archive`.
