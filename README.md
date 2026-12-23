@@ -31,6 +31,12 @@ The Default sequence now pairs five archive GIFs (meditation, water reflection, 
 
 The editable still artwork is in `artwork/default/`. To regenerate the silent MP4 loops and their posters, install Pillow and imageio-ffmpeg in a local Python environment and run `python scripts/render-default-loops.py` from the project root.
 
+### Attack TV collection
+
+Attack pairs five original archive GIFs with four ten-second cinematic motion loops: Redline, Black Signal, Afterburn and Neural Breach. The new scenes use a tighter camera drift, directional embers or rain, a restrained scan-light effect and atmospheric illumination. Shorter scene timing and a 650 ms load-aware crossfade with a subtle red signal sweep create a distinct, more energetic experience. The selectable sequence and playback controls work in the same way as Default, including reduced-motion styling.
+
+The editable artwork is in `artwork/attack/`. Regenerate the MP4s and posters with `python scripts/render-attack-loops.py` using the same Pillow and imageio-ffmpeg environment.
+
 ## Initial v2 scope
 
 Explore homepage, five mood detail pages, surprise selection, mood-specific XTHETIC TV, exhibition listing/detail views, artist discovery/detail studies, email-draft contact, mobile navigation and persistent audio with mute/volume.

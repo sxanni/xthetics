@@ -478,7 +478,11 @@ function TvExperience({ mood, player }: { mood: Mood; player: Player }) {
   const [animate, setAnimate] = useState(false);
   const navigate = useNavigate();
   const visual = mood.visuals[frame];
-  const isDefault = mood.id === "default";
+  const curated = mood.tv !== undefined;
+  const loopCount = mood.visuals.filter(
+    (item) => item.origin === "New loop",
+  ).length;
+  const archiveCount = mood.visuals.length - loopCount;
   function step(amount: number) {
     setFrame(
       (current) =>
@@ -495,7 +499,7 @@ function TvExperience({ mood, player }: { mood: Mood; player: Player }) {
   }, [animate, frame, mood.visuals.length, visual.dwellMs]);
   const active = player.mood.id === mood.id && player.playing;
   return (
-    <section className="tv-page">
+    <section className={`tv-page tv-page-${mood.id}`}>
       <div className="tv-heading">
         <div>
           <p className="eyebrow">XTHETIC TV</p>
@@ -517,13 +521,13 @@ function TvExperience({ mood, player }: { mood: Mood; player: Player }) {
           </select>
         </label>
       </div>
-      <div className={`tv-screen${isDefault ? " tv-screen-default" : ""}`}>
+      <div className={`tv-screen${curated ? ` tv-screen-${mood.id}` : ""}`}>
         <TvVisualStage
           visual={visual}
           playing={animate}
-          transitionMs={isDefault ? 1400 : 450}
+          transitionMs={mood.tv?.transitionMs ?? 450}
         />
-        {isDefault && (
+        {curated && (
           <div className="tv-scene-label">
             <span>{visual.origin}</span>
             <strong>{visual.title}</strong>
@@ -562,15 +566,19 @@ function TvExperience({ mood, player }: { mood: Mood; player: Player }) {
         </button>
       </div>
       <p className="tv-note">
-        {isDefault
-          ? "A slow sequence of nine visual studies. Select any scene or let the experience unfold."
-          : "The visual library contains animated imagery. Start playback when you are comfortable."}
+        {mood.tv?.note ??
+          "The visual library contains animated imagery. Start playback when you are comfortable."}
       </p>
-      {isDefault && (
-        <section className="tv-sequence" aria-label="Default visual sequence">
+      {curated && (
+        <section
+          className="tv-sequence"
+          aria-label={`${mood.name} visual sequence`}
+        >
           <div className="tv-sequence-heading">
-            <h2>Default collection</h2>
-            <p>5 archive studies · 4 new loops</p>
+            <h2>{mood.name} collection</h2>
+            <p>
+              {archiveCount} archive studies · {loopCount} new loops
+            </p>
           </div>
           <div className="tv-sequence-list">
             {mood.visuals.map((item, index) => (

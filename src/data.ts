@@ -28,14 +28,19 @@ function archiveVisual(source: string, title?: string, dwellMs = 5000): Visual {
   };
 }
 
-function ambientLoop(slug: string, title: string): Visual {
+function motionLoop(
+  mood: string,
+  slug: string,
+  title: string,
+  dwellMs = 12000,
+): Visual {
   return {
-    source: `default-loops/${slug}.mp4`,
-    poster: `default-loops/${slug}.webp`,
+    source: `${mood}-loops/${slug}.mp4`,
+    poster: `${mood}-loops/${slug}.webp`,
     title,
     kind: "video",
     origin: "New loop",
-    dwellMs: 12000,
+    dwellMs,
   };
 }
 export type Mood = {
@@ -46,6 +51,7 @@ export type Mood = {
   cover: string;
   track: string;
   visuals: Visual[];
+  tv?: { transitionMs: number; note: string };
 };
 export const moods: Mood[] = [
   {
@@ -56,16 +62,20 @@ export const moods: Mood[] = [
     tone: "Calm · ambient",
     cover: "mood-default.webp",
     track: "Soft Focus",
+    tv: {
+      transitionMs: 1400,
+      note: "A slow sequence of nine visual studies. Select any scene or let the experience unfold.",
+    },
     visuals: [
       archiveVisual("meditate.gif", "Original meditation", 9000),
-      ambientLoop("still-water", "Still Water"),
+      motionLoop("default", "still-water", "Still Water"),
       archiveVisual("rainpud2.gif", "Quiet reflection", 9000),
-      ambientLoop("prism-within", "Prism Within"),
+      motionLoop("default", "prism-within", "Prism Within"),
       archiveVisual("cystaline.gif", "Crystal study", 8500),
       archiveVisual("crystalmove.gif", "Silver terrain", 8500),
-      ambientLoop("cloud-passage", "Cloud Passage"),
+      motionLoop("default", "cloud-passage", "Cloud Passage"),
       archiveVisual("microjellyfish.gif", "Drifting forms", 9000),
-      ambientLoop("quiet-orbit", "Quiet Orbit"),
+      motionLoop("default", "quiet-orbit", "Quiet Orbit"),
     ],
   },
   {
@@ -76,9 +86,21 @@ export const moods: Mood[] = [
     tone: "Intense · cinematic",
     cover: "mood-attack.webp",
     track: "Red Signal",
-    visuals: ["laser.gif", "blackops.gif", "firefx.gif", "dreamhunt.gif"].map(
-      (source) => archiveVisual(source),
-    ),
+    tv: {
+      transitionMs: 650,
+      note: "Nine kinetic visual studies. Alternate between the original energy and new cinematic loops.",
+    },
+    visuals: [
+      archiveVisual("laser.gif", "Original Attack signal", 6500),
+      motionLoop("attack", "redline", "Redline", 10000),
+      archiveVisual("blackops.gif", "Shadow operative", 5500),
+      motionLoop("attack", "black-signal", "Black Signal", 10000),
+      archiveVisual("tokyobite.gif", "After dark", 6500),
+      motionLoop("attack", "afterburn", "Afterburn", 10000),
+      archiveVisual("dreamhunt.gif", "Crimson pursuit", 5500),
+      archiveVisual("firefx.gif", "Ember field", 5500),
+      motionLoop("attack", "neural-breach", "Neural Breach", 10000),
+    ],
   },
   {
     id: "airplane",
